@@ -1,8 +1,6 @@
-#include <chrono>
 #include <print>
 #include <fstream>
 #include <string>
-#include <thread>
 #include <vector>
 #include <random>
 
@@ -25,26 +23,25 @@ int main(int argc, char** argv) {
 		std::println("Error reading file: \"{}\"", file_path);
 		return 1;
 	}
-	std::string line;
-	std::vector<std::string> positions;
-
-	while (std::getline(file, line)) {
-		if (!line.empty()) {
-			positions.emplace_back(line);
-		}
-	}
-	int size = positions.size();
-
-	for (int i = 0; i < 4; ++i) {
-		std::this_thread::sleep_for(std::chrono::milliseconds(200));
-		std::println("...");
-	}
-
 	std::random_device random_device;
 	std::mt19937 generator(random_device());
-	std::uniform_int_distribution<int> dist(0, size);
-	int random_number = dist(generator);
-	std::println("Result: {}", positions[random_number]);
+
+	std::string line;
+	std::string result;
+	int count = 0;
+	while (std::getline(file, line)) {
+		if (line.empty()) {
+			continue;
+		}
+		++count;
+		std::uniform_int_distribution<int> dist(1, count);
+
+		if (dist(generator) == 1) {
+			result = line;
+		}
+	}
+
+	std::println("Result: {}", result);
 
 	return 0;
 }
